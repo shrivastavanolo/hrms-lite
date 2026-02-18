@@ -11,10 +11,10 @@ class AttendanceStatus(str, Enum):
 
 class AttendanceCreate(BaseModel):
     employee_id: str
-    date: date
+    attendance_date: date
     status: AttendanceStatus
 
-    @field_validator("date")
+    @field_validator("attendance_date")
     @classmethod
     def validate_date(cls, v: date) -> date:
         from datetime import date as date_type
@@ -30,7 +30,7 @@ class AttendanceUpdate(BaseModel):
 class AttendanceOut(BaseModel):
     id: int
     employee_id: str
-    date: date
+    attendance_date: date
     status: str
     created_at: datetime
     employee_name: Optional[str] = None

@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { toast } from 'react-hot-toast'
-import { Plus, Search, CalendarCheck, Filter, Trash2 } from 'lucide-react'
+import { Plus, CalendarCheck, Trash2 } from 'lucide-react'
 import { getAttendance, markAttendance, deleteAttendance } from '../api/attendance'
 import { getEmployees } from '../api/employees'
 import { LoadingState, EmptyState, ErrorBanner, Modal, StatusBadge, Avatar, ConfirmDelete } from '../components/ui'
@@ -49,27 +49,22 @@ export default function Attendance() {
   return (
     <div>
       <ErrorBanner message={error} />
-
       <div className="card">
         <div className="card-header" style={{ flexWrap: 'wrap', gap: 12 }}>
           <span className="card-title">
             Attendance Records <span style={{ fontWeight: 400, color: 'var(--ink-muted)', fontSize: 14 }}>({records.length})</span>
           </span>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <select className="form-control" style={{ width: 180, padding: '8px 12px', fontSize: 13 }} value={filters.employee_id} onChange={setFilter('employee_id')}>
-                <option value="">All Employees</option>
-                {employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}
-              </select>
-              <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_from} onChange={setFilter('date_from')} />
-              <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>to</span>
-              <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_to} onChange={setFilter('date_to')} />
-              {(filters.employee_id || filters.date_from || filters.date_to) && (
-                <button className="btn btn-ghost btn-sm" onClick={() => setFilters({ employee_id: '', date_from: '', date_to: '' })}>
-                  Clear
-                </button>
-              )}
-            </div>
+            <select className="form-control" style={{ width: 180, padding: '8px 12px', fontSize: 13 }} value={filters.employee_id} onChange={setFilter('employee_id')}>
+              <option value="">All Employees</option>
+              {employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}
+            </select>
+            <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_from} onChange={setFilter('date_from')} />
+            <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>to</span>
+            <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_to} onChange={setFilter('date_to')} />
+            {(filters.employee_id || filters.date_from || filters.date_to) && (
+              <button className="btn btn-ghost btn-sm" onClick={() => setFilters({ employee_id: '', date_from: '', date_to: '' })}>Clear</button>
+            )}
             <button className="btn btn-primary" onClick={() => setShowMark(true)} disabled={!employees.length}>
               <Plus size={16} /> Mark Attendance
             </button>
@@ -95,8 +90,8 @@ export default function Attendance() {
               <thead>
                 <tr>
                   <th>Employee</th>
+                  <th>ID</th>
                   <th>Date</th>
-                  <th>Day</th>
                   <th>Status</th>
                   <th>Recorded At</th>
                   <th>Actions</th>
@@ -104,24 +99,18 @@ export default function Attendance() {
               </thead>
               <tbody>
                 {records.map((rec, i) => {
-                  const emp = employees.find((e) => e.id === rec.employee_id)
-                  const dateObj = new Date(rec.date + 'T00:00:00')
+                  const dateObj = new Date(rec.attendance_date + 'T00:00:00')
                   return (
                     <tr key={rec.id} className="animate-fade" style={{ animationDelay: `${i * 20}ms` }}>
                       <td>
                         <div className="employee-cell">
-                          <Avatar name={rec.employee_name || '?'} size="sm" />
-                          <div>
-                            <div style={{ fontWeight: 500, fontSize: 14 }}>{rec.employee_name}</div>
-                            <div style={{ fontSize: 12, color: 'var(--ink-muted)', fontFamily: 'monospace' }}>{rec.employee_id}</div>
-                          </div>
+                          <Avatar name={rec.employee_name || '?'} size="s" />
+                          <div style={{ fontWeight: 500, fontSize: 14 }}>{rec.employee_name}</div>
                         </div>
                       </td>
+                      <td><code style={{ fontSize: 12, background: 'var(--surface)', padding: '2px 7px', borderRadius: 4 }}>{rec.employee_id}</code></td>
                       <td style={{ fontWeight: 500 }}>
                         {dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </td>
-                      <td style={{ color: 'var(--ink-muted)', fontSize: 13 }}>
-                        {dateObj.toLocaleDateString('en-US', { weekday: 'long' })}
                       </td>
                       <td><StatusBadge status={rec.status} /></td>
                       <td style={{ color: 'var(--ink-muted)', fontSize: 12 }}>
@@ -161,14 +150,14 @@ export default function Attendance() {
 
 function MarkAttendanceModal({ isOpen, onClose, employees, onMarked }) {
   const today = new Date().toISOString().split('T')[0]
-  const [form, setForm] = useState({ employee_id: '', date: today, status: 'Present' })
+  const [form, setForm] = useState({ employee_id: '', attendance_date: today, status: 'Present' })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   const validate = () => {
     const e = {}
     if (!form.employee_id) e.employee_id = 'Please select an employee'
-    if (!form.date) e.date = 'Date is required'
+    if (!form.attendance_date) e.attendance_date = 'Date is required'
     return e
   }
 
@@ -180,7 +169,7 @@ function MarkAttendanceModal({ isOpen, onClose, employees, onMarked }) {
       await markAttendance(form)
       const emp = employees.find((x) => x.id === form.employee_id)
       toast.success(`Attendance marked for ${emp?.full_name}`)
-      setForm({ employee_id: '', date: today, status: 'Present' })
+      setForm({ employee_id: '', attendance_date: today, status: 'Present' })
       setErrors({})
       onMarked()
     } catch (err) {
@@ -221,8 +210,8 @@ function MarkAttendanceModal({ isOpen, onClose, employees, onMarked }) {
         <div className="form-grid">
           <div className="form-group">
             <label>Date *</label>
-            <input type="date" className={`form-control${errors.date ? ' error' : ''}`} value={form.date} max={today} onChange={set('date')} />
-            {errors.date && <span className="field-error">{errors.date}</span>}
+            <input type="date" className={`form-control${errors.attendance_date ? ' error' : ''}`} value={form.attendance_date} max={today} onChange={set('attendance_date')} />
+            {errors.attendance_date && <span className="field-error">{errors.attendance_date}</span>}
           </div>
           <div className="form-group">
             <label>Status *</label>

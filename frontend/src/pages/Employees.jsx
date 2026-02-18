@@ -58,17 +58,10 @@ export default function Employees() {
           <span className="card-title">All Employees <span style={{ fontWeight: 400, color: 'var(--ink-muted)', fontSize: 14 }}>({employees.length})</span></span>
           <div className="filter-bar">
             <div className="search-wrap">
-              <Search className="search-icon" />
-              <input
-                className="search-input"
-                placeholder="Search employees..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
+                <Plus size={16} /> Add Employee
+              </button>
             </div>
-            <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
-              <Plus size={16} /> Add Employee
-            </button>
           </div>
         </div>
 
@@ -77,13 +70,13 @@ export default function Employees() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={Users}
-            title={search ? 'No matching employees' : 'No employees yet'}
-            description={search ? 'Try a different search term.' : 'Add your first employee to get started.'}
-            action={!search && (
+            title={'No employees yet'}
+            description={'Add your first employee to get started.'}
+            action={
               <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
                 <Plus size={16} /> Add Employee
               </button>
-            )}
+            }
           />
         ) : (
           <div className="table-wrapper">

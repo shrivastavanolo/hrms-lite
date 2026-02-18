@@ -20,12 +20,10 @@ def get_summary(db: Session = Depends(get_db)):
         .all()
     )
 
-    today_str = date.today().isoformat()  # "YYYY-MM-DD"
-
     today_present = (
         db.query(func.count(Attendance.id))
         .filter(
-            func.strftime("%Y-%m-%d", Attendance.date) == today_str,
+            Attendance.attendance_date == date.today(),
             Attendance.status == "Present",
         )
         .scalar() or 0
@@ -33,7 +31,7 @@ def get_summary(db: Session = Depends(get_db)):
     today_absent = (
         db.query(func.count(Attendance.id))
         .filter(
-            func.strftime("%Y-%m-%d", Attendance.date) == today_str,
+            func.strftime("%Y-%m-%d", Attendance.attendance_date) == 0,
             Attendance.status == "Absent",
         )
         .scalar() or 0
@@ -45,7 +43,7 @@ def get_summary(db: Session = Depends(get_db)):
     return {
         "total_employees": total_employees,
         "departments": [{"name": d.department, "count": d.count} for d in departments],
-        "today": today_str,
+        "today": date.today().isoformat(),
         "today_present": today_present,
         "today_absent": today_absent,
         "today_unmarked": today_unmarked,

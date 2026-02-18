@@ -9,12 +9,12 @@ class Attendance(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     employee_id = Column(String, ForeignKey("employees.id", ondelete="CASCADE"), nullable=False)
-    date = Column(Date, nullable=False)
+    attendance_date = Column(Date, nullable=False)
     status = Column(String(10), nullable=False)  # Present / Absent
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     employee = relationship("Employee", back_populates="attendances")
 
     __table_args__ = (
-        UniqueConstraint("employee_id", "date", name="uq_employee_date"),
+        UniqueConstraint("employee_id", "attendance_date", name="uq_employee_date"),
     )

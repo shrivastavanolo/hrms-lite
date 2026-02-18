@@ -18,18 +18,18 @@ def mark_attendance(payload: AttendanceCreate, db: Session = Depends(get_db)):
 
     existing = (
         db.query(Attendance)
-        .filter(Attendance.employee_id == payload.employee_id, Attendance.date == payload.date)
+        .filter(Attendance.employee_id == payload.employee_id, Attendance.attendance_date == payload.attendance_date)
         .first()
     )
     if existing:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Attendance for {emp.full_name} on {payload.date} already recorded"
+            detail=f"Attendance for {emp.full_name} on {payload.attendance_date} already recorded"
         )
 
     record = Attendance(
         employee_id=payload.employee_id,
-        date=payload.date,
+        attendance_date=payload.attendance_date,
         status=payload.status.value,
     )
     db.add(record)
@@ -51,10 +51,10 @@ def list_attendance(
     if employee_id:
         q = q.filter(Attendance.employee_id == employee_id)
     if date_from:
-        q = q.filter(Attendance.date >= date_from)
+        q = q.filter(Attendance.attendance_date >= date_from)
     if date_to:
-        q = q.filter(Attendance.date <= date_to)
-    records = q.order_by(Attendance.date.desc()).all()
+        q = q.filter(Attendance.attendance_date <= date_to)
+    records = q.order_by(Attendance.attendance_date.desc()).all()
 
     result = []
     for r in records:
