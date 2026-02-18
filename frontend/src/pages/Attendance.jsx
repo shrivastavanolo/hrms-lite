@@ -90,8 +90,8 @@ export default function Attendance() {
               <thead>
                 <tr>
                   <th>Employee</th>
-                  <th>ID</th>
                   <th>Date</th>
+                  <th>Day</th>
                   <th>Status</th>
                   <th>Recorded At</th>
                   <th>Actions</th>
@@ -114,7 +114,7 @@ export default function Attendance() {
                       </td>
                       <td><StatusBadge status={rec.status} /></td>
                       <td style={{ color: 'var(--ink-muted)', fontSize: 12 }}>
-                        {new Date(rec.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        {new Date(rec.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}
                       </td>
                       <td>
                         <button className="btn btn-danger btn-sm btn-icon" onClick={() => setDeleteTarget(rec)} title="Delete record">
@@ -149,7 +149,8 @@ export default function Attendance() {
 }
 
 function MarkAttendanceModal({ isOpen, onClose, employees, onMarked }) {
-  const today = new Date().toISOString().split('T')[0]
+  const d = new Date()
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   const [form, setForm] = useState({ employee_id: '', attendance_date: today, status: 'Present' })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
