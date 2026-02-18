@@ -4,7 +4,7 @@ A clean, production-ready Lightweight HRMS web application for managing employee
 
 🔗 **Live App**: _Deploy and fill in after deployment_  
 🔗 **Backend API**: _Deploy and fill in after deployment_  
-📦 **GitHub**: _Add after pushing_
+📦 **GitHub**: https://github.com/shrivastavanolo/hrms-lite
 
 ---
 
