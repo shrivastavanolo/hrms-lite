@@ -1,7 +1,6 @@
+import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
-import {
-  LayoutDashboard, Users, CalendarCheck, Building2
-} from 'lucide-react'
+import { LayoutDashboard, Users, CalendarCheck, Building2, Menu, X } from 'lucide-react'
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -24,10 +23,31 @@ function getToday() {
 export default function Layout() {
   const location = useLocation()
   const pageInfo = pageTitles[location.pathname] || { title: 'HRMS Lite', subtitle: '' }
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // Close sidebar on route change
+  useEffect(() => {
+    setSidebarOpen(false)
+  }, [location.pathname])
+
+  // Close sidebar on resize back to desktop
+  useEffect(() => {
+    const handler = () => { if (window.innerWidth >= 768) setSidebarOpen(false) }
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
 
   return (
     <div className="app-layout">
-      <aside className="sidebar">
+      {/* Overlay for mobile */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <aside className={`sidebar${sidebarOpen ? ' sidebar-open' : ''}`}>
         <div className="sidebar-brand">
           <div className="sidebar-brand-logo">
             <div className="brand-icon">
@@ -59,9 +79,19 @@ export default function Layout() {
 
       <div className="main-content">
         <header className="topbar">
-          <div>
-            <div className="topbar-title">{pageInfo.title}</div>
-            <div className="topbar-subtitle">{pageInfo.subtitle}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {/* Hamburger — mobile only */}
+            <button
+              className="hamburger-btn"
+              onClick={() => setSidebarOpen((o) => !o)}
+              aria-label="Toggle menu"
+            >
+              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            <div>
+              <div className="topbar-title">{pageInfo.title}</div>
+              <div className="topbar-subtitle">{pageInfo.subtitle}</div>
+            </div>
           </div>
           <div className="topbar-right">
             <span className="topbar-date">{getToday()}</span>
