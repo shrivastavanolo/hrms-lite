@@ -1,12 +1,13 @@
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, EmailStr, field_validator, Field
 from datetime import datetime
+import re
 
 
 class EmployeeCreate(BaseModel):
-    id: str
-    full_name: str
-    email: EmailStr
-    department: str
+    id: str = Field(min_length=1, max_length=20)
+    full_name: str = Field(min_length=2, max_length=100)
+    email: EmailStr = Field(max_length=255)
+    department: str = Field(min_length=1, max_length=50)
 
     @field_validator("id")
     @classmethod
@@ -14,16 +15,16 @@ class EmployeeCreate(BaseModel):
         v = v.strip()
         if not v:
             raise ValueError("Employee ID cannot be empty")
-        if len(v) > 50:
-            raise ValueError("Employee ID must be 50 characters or less")
+        if not re.match(r"^[a-zA-Z0-9_-]+$", v):
+            raise ValueError(
+                "Employee ID can only contain letters, numbers, hyphens and underscores"
+            )
         return v
 
     @field_validator("full_name")
     @classmethod
     def validate_name(cls, v: str) -> str:
         v = v.strip()
-        if not v:
-            raise ValueError("Full name cannot be empty")
         if len(v) < 2:
             raise ValueError("Full name must be at least 2 characters")
         return v
