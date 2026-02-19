@@ -1,50 +1,148 @@
 # HRMS Lite — Human Resource Management System
 
-A clean, production-ready Lightweight HRMS web application for managing employees and tracking daily attendance.
-
-🔗 **Live App**: _Deploy and fill in after deployment_  
-🔗 **Backend API**: _Deploy and fill in after deployment_  
-📦 **GitHub**: https://github.com/shrivastavanolo/hrms-lite
+A lightweight, production-ready HR management web application for managing employees and tracking daily attendance.
 
 ---
 
-## Screenshots
+## Live Links
 
-A refined, dark-sidebar professional dashboard featuring:
-- Dashboard overview with KPI cards and department breakdown
-- Employee list with search, attendance stats, and quick actions
-- Attendance management with date/employee filtering
-- Employee detail page with full attendance history
-
----
-
-## Tech Stack
-
-| Layer       | Technology                        |
-|-------------|-----------------------------------|
-| Frontend    | React 18 + Vite, React Router v6  |
-| Styling     | Vanilla CSS (custom design system) |
-| Backend     | FastAPI (Python 3.11+)            |
-| Database    | PostgreSQL (SQLite for local dev) |
-| ORM         | SQLAlchemy 2.0                    |
-| Validation  | Pydantic v2                       |
-| Deployment  | Vercel (frontend) + Render (backend) |
+| | URL |
+|---|---|
+| 🌐 **Frontend** | https://hrms-lite-4v0u0p02n-shrivastavanolos-projects.vercel.app |
+| ⚙️ **Backend API** | https://hrms-lite-m9u1.onrender.com |
+| 📦 **GitHub** | https://github.com/shrivastavanolo/hrms-lite |
 
 ---
 
 ## Features
 
 ### Core
-- ✅ Add, list, and delete employees (ID, name, email, department)
-- ✅ Mark attendance per employee (Present / Absent)
-- ✅ View all attendance records with filtering
+- ✅ Add employees with ID, full name, email, and department
+- ✅ View all employees with search and attendance stats
+- ✅ Delete employees (cascades to all attendance records)
+- ✅ Mark daily attendance per employee (Present / Absent)
+- ✅ View all attendance records with filtering by employee and date range
+- ✅ Delete individual attendance records
 
 ### Bonus
-- ✅ Dashboard with summary KPIs (total employees, today's present/absent/unmarked)
-- ✅ Department distribution bar chart
-- ✅ Total present days per employee with progress bar
-- ✅ Filter attendance by employee and date range
+- ✅ Dashboard with live KPI cards (total employees, today present/absent/unmarked)
+- ✅ Department distribution chart
+- ✅ Per-employee attendance rate progress bar
 - ✅ Employee detail page with full attendance history
+- ✅ Filter attendance by employee and date range
+
+### UI/UX
+- ✅ Loading, empty, and error states on every page
+- ✅ Toast notifications for all actions
+- ✅ Confirmation dialog before destructive actions
+- ✅ Local timezone support for all timestamps
+- ✅ Meaningful validation error messages (not `[object Object]`)
+
+---
+
+## Tech Stack
+
+### Frontend
+| Library | Version | Purpose |
+|---|---|---|
+| React | 18.3 | UI framework |
+| Vite | 5.2 | Build tool |
+| React Router | 6.23 | Client-side routing |
+| Axios | 1.7 | HTTP client |
+| React Hot Toast | 2.4 | Notifications |
+| Lucide React | 0.390 | Icons |
+
+### Backend
+| Library | Version | Purpose |
+|---|---|---|
+| FastAPI | 0.111 | API framework |
+| SQLAlchemy | 2.0 | ORM |
+| Pydantic v2 | 2.7 | Validation |
+| Uvicorn | 0.29 | ASGI server |
+| psycopg2-binary | 2.9 | PostgreSQL driver |
+| python-dotenv | 1.0 | Environment config |
+
+### Database
+- **PostgreSQL** (production via Render)
+- **SQLite** (local development, auto-created, no setup needed)
+
+### Deployment
+- **Frontend** → Vercel
+- **Backend** → Render
+- **Database** → Render PostgreSQL (free tier)
+
+---
+
+## Project Structure
+
+```
+hrms-lite/
+├── backend/
+│   ├── app/
+│   │   ├── core/
+│   │   │   └── database.py        # SQLAlchemy engine, session, Base
+│   │   ├── models/
+│   │   │   ├── employee.py        # Employee ORM model
+│   │   │   └── attendance.py      # Attendance ORM model
+│   │   ├── routers/
+│   │   │   ├── employees.py       # CRUD + attendance stats per employee
+│   │   │   ├── attendance.py      # Mark, list, filter, delete attendance
+│   │   │   └── dashboard.py       # Summary KPIs and department breakdown
+│   │   ├── schemas/
+│   │   │   ├── employee.py        # Pydantic schemas for employees
+│   │   │   └── attendance.py      # Pydantic schemas for attendance
+│   │   └── main.py                # FastAPI app, CORS, router registration
+│   ├── requirements.txt
+│   ├── render.yaml                # Render deployment config
+│   └── check_db.py                # Debug script to inspect DB contents
+│
+└── frontend/
+    ├── src/
+    │   ├── api/
+    │   │   ├── client.js          # Axios instance with error interceptor
+    │   │   ├── employees.js       # Employee API calls
+    │   │   ├── attendance.js      # Attendance API calls
+    │   │   └── dashboard.js       # Dashboard API calls
+    │   ├── components/
+    │   │   ├── Layout.jsx         # Sidebar + topbar shell
+    │   │   └── ui.jsx             # Spinner, Modal, Avatar, StatusBadge, etc.
+    │   ├── pages/
+    │   │   ├── Dashboard.jsx      # KPI cards, department chart, today summary
+    │   │   ├── Employees.jsx      # Employee list, search, add, delete
+    │   │   ├── Attendance.jsx     # Attendance records, mark, filter, delete
+    │   │   └── EmployeeDetail.jsx # Individual employee profile + history
+    │   ├── App.jsx                # Router setup
+    │   ├── main.jsx               # React entry point
+    │   └── index.css              # Custom design system (CSS variables)
+    ├── index.html
+    ├── package.json
+    └── vite.config.js
+```
+
+---
+
+## API Reference
+
+### Employees
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/employees` | List all employees with attendance stats |
+| `POST` | `/api/v1/employees` | Create a new employee |
+| `GET` | `/api/v1/employees/{id}` | Get single employee with stats |
+| `DELETE` | `/api/v1/employees/{id}` | Delete employee and all their attendance |
+
+### Attendance
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/attendance` | List records (filter by `employee_id`, `date_from`, `date_to`) |
+| `POST` | `/api/v1/attendance` | Mark attendance for an employee |
+| `PUT` | `/api/v1/attendance/{id}` | Update attendance status |
+| `DELETE` | `/api/v1/attendance/{id}` | Delete a record |
+
+### Dashboard
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/dashboard/summary` | KPIs: total employees, today present/absent/unmarked, departments |
 
 ---
 
@@ -53,103 +151,78 @@ A refined, dark-sidebar professional dashboard featuring:
 ### Prerequisites
 - Python 3.11+
 - Node.js 18+
-- (Optional) PostgreSQL — SQLite is used by default
+- Git
 
-### 1. Clone the repo
+### 1. Clone
 ```bash
 git clone https://github.com/your-username/hrms-lite.git
 cd hrms-lite
 ```
 
-### 2. Backend Setup
+### 2. Backend
 ```bash
 cd backend
 
-# Create virtual environment
+# Create and activate virtual environment
 python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
+venv\Scripts\activate        # Windows
+source venv/bin/activate     # Mac/Linux
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Configure environment (optional — SQLite used by default)
-cp .env.example .env
-# Edit .env to set DATABASE_URL if using PostgreSQL
-
-# Start the server
+# Start server (SQLite used automatically, no DB setup needed)
 uvicorn app.main:app --reload --port 8000
 ```
 
-API will be running at: `http://localhost:8000`  
+API runs at: `http://localhost:8000`
 Swagger docs: `http://localhost:8000/docs`
 
-### 3. Frontend Setup
+### 3. Frontend
 ```bash
 cd frontend
 
-# Install dependencies
 npm install
 
-# Configure environment
-cp .env.example .env
-# Set VITE_API_URL=http://localhost:8000/api/v1 for local dev
+# Create .env file
+echo "VITE_API_URL=http://localhost:8000/api/v1" > .env
 
-# Start dev server
 npm run dev
 ```
 
-Frontend will be at: `http://localhost:3000`
-
----
-
-## API Reference
-
-### Employees
-| Method | Endpoint                  | Description         |
-|--------|---------------------------|---------------------|
-| GET    | /api/v1/employees         | List all employees  |
-| POST   | /api/v1/employees         | Create employee     |
-| GET    | /api/v1/employees/{id}    | Get employee detail |
-| DELETE | /api/v1/employees/{id}    | Delete employee     |
-
-### Attendance
-| Method | Endpoint                    | Description              |
-|--------|-----------------------------|--------------------------|
-| GET    | /api/v1/attendance          | List (filterable)        |
-| POST   | /api/v1/attendance          | Mark attendance          |
-| PUT    | /api/v1/attendance/{id}     | Update record            |
-| DELETE | /api/v1/attendance/{id}     | Delete record            |
-
-### Dashboard
-| Method | Endpoint                    | Description              |
-|--------|-----------------------------|--------------------------|
-| GET    | /api/v1/dashboard/summary   | Summary stats            |
+Frontend runs at: `http://localhost:3000`
 
 ---
 
 ## Deployment
 
 ### Backend → Render
-1. Push code to GitHub
-2. Create new **Web Service** on [Render](https://render.com)
-3. Set **Build Command**: `pip install -r requirements.txt`
-4. Set **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-5. Add environment variable: `DATABASE_URL` → your PostgreSQL connection string
-6. Render can provision a free PostgreSQL database automatically using `render.yaml`
+
+1. Push repo to GitHub
+2. [render.com](https://render.com) → **New → PostgreSQL** → Free tier → Create → copy **Internal Database URL**
+3. **New → Web Service** → connect repo
+4. Configure:
+   - **Root Directory:** `backend`
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. Add environment variable: `DATABASE_URL` → paste the PostgreSQL URL from step 2
+6. Deploy
 
 ### Frontend → Vercel
-1. Import GitHub repo on [Vercel](https://vercel.com)
-2. Set **Root Directory** to `frontend`
-3. Set environment variable: `VITE_API_URL` → your Render backend URL + `/api/v1`
+
+1. [vercel.com](https://vercel.com) → **New Project** → import repo
+2. Configure:
+   - **Root Directory:** `frontend`
+   - **Framework:** Vite
+3. Add environment variable: `VITE_API_URL` → `https://your-render-app.onrender.com/api/v1`
 4. Deploy
 
 ---
 
-## Assumptions & Limitations
+## Known Limitations
 
-- Single admin user — no authentication/authorization
-- Attendance cannot be marked for future dates (server-side validation)
-- One attendance record per employee per day (duplicates rejected with 409)
-- Employee ID is user-defined (not auto-generated) for flexibility
-- SQLite is used locally; PostgreSQL is recommended for production
-- Leave management, payroll, and role-based access are out of scope
+- Single admin user — no authentication or role-based access
+- Attendance cannot be marked for future dates (enforced server-side)
+- One attendance record per employee per day (duplicate returns 409)
+- Render free tier spins down after 15 min inactivity — first request may take ~30s to wake
+- Leave management, payroll, and advanced HR features are out of scope
