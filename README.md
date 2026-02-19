@@ -36,8 +36,7 @@ A lightweight, production-ready HR management web application for managing emplo
 - ✅ Toast notifications for all actions
 - ✅ Confirmation dialog before destructive actions
 - ✅ Local timezone support for all timestamps
-- ✅ Meaningful validation error messages (not `[object Object]`)
-
+- ✅ Meaningful validation error messages
 ---
 
 ## Tech Stack
