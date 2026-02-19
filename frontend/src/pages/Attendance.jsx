@@ -3,10 +3,14 @@ import { toast } from 'react-hot-toast'
 import { Plus, CalendarCheck, Trash2 } from 'lucide-react'
 import { getAttendance, markAttendance, deleteAttendance } from '../api/attendance'
 import { getEmployees } from '../api/employees'
-import { LoadingState, EmptyState, ErrorBanner, Modal, StatusBadge, Avatar, ConfirmDelete } from '../components/ui'
+import { LoadingState, EmptyState, ErrorBanner, Modal, StatusBadge, Avatar, ConfirmDelete, Pagination } from '../components/ui'
+
+const LIMIT = 10
 
 export default function Attendance() {
   const [records, setRecords] = useState([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(0)
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -15,20 +19,36 @@ export default function Attendance() {
   const [deleting, setDeleting] = useState(false)
   const [filters, setFilters] = useState({ employee_id: '', date_from: '', date_to: '' })
 
-  const load = useCallback(() => {
+  const load = useCallback((p = 0) => {
     setLoading(true)
     setError(null)
-    const params = {}
+    const params = { skip: p * LIMIT, limit: LIMIT }
     if (filters.employee_id) params.employee_id = filters.employee_id
     if (filters.date_from) params.date_from = filters.date_from
     if (filters.date_to) params.date_to = filters.date_to
+
     Promise.all([getAttendance(params), getEmployees()])
-      .then(([att, emp]) => { setRecords(att); setEmployees(emp) })
+      .then(([att, emp]) => {
+        setRecords(att)
+        setEmployees(emp)
+        if (att.length < LIMIT) setTotal(p * LIMIT + att.length)
+        else setTotal((p + 1) * LIMIT + 1)
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))
   }, [filters])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load(page) }, [page, load])
+
+  const handlePageChange = (newPage) => {
+    setPage(newPage)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleFilterChange = (k) => (e) => {
+    setFilters((f) => ({ ...f, [k]: e.target.value }))
+    setPage(0)
+  }
 
   const handleDelete = async () => {
     setDeleting(true)
@@ -36,7 +56,9 @@ export default function Attendance() {
       await deleteAttendance(deleteTarget.id)
       toast.success('Attendance record deleted')
       setDeleteTarget(null)
-      load()
+      const newPage = records.length === 1 && page > 0 ? page - 1 : page
+      setPage(newPage)
+      load(newPage)
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -44,26 +66,26 @@ export default function Attendance() {
     }
   }
 
-  const setFilter = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }))
-
   return (
     <div>
       <ErrorBanner message={error} />
       <div className="card">
         <div className="card-header" style={{ flexWrap: 'wrap', gap: 12 }}>
           <span className="card-title">
-            Attendance Records <span style={{ fontWeight: 400, color: 'var(--ink-muted)', fontSize: 14 }}>({records.length})</span>
+            Attendance Records <span style={{ fontWeight: 400, color: 'var(--ink-muted)', fontSize: 14 }}>({total})</span>
           </span>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <select className="form-control" style={{ width: 180, padding: '8px 12px', fontSize: 13 }} value={filters.employee_id} onChange={setFilter('employee_id')}>
+            <select className="form-control" style={{ width: 180, padding: '8px 12px', fontSize: 13 }} value={filters.employee_id} onChange={handleFilterChange('employee_id')}>
               <option value="">All Employees</option>
               {employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}
             </select>
-            <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_from} onChange={setFilter('date_from')} />
+            <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_from} onChange={handleFilterChange('date_from')} />
             <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>to</span>
-            <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_to} onChange={setFilter('date_to')} />
+            <input type="date" className="form-control" style={{ width: 150, padding: '8px 12px', fontSize: 13 }} value={filters.date_to} onChange={handleFilterChange('date_to')} />
             {(filters.employee_id || filters.date_from || filters.date_to) && (
-              <button className="btn btn-ghost btn-sm" onClick={() => setFilters({ employee_id: '', date_from: '', date_to: '' })}>Clear</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => { setFilters({ employee_id: '', date_from: '', date_to: '' }); setPage(0) }}>
+                Clear
+              </button>
             )}
             <button className="btn btn-primary" onClick={() => setShowMark(true)} disabled={!employees.length}>
               <Plus size={16} /> Mark Attendance
@@ -126,6 +148,7 @@ export default function Attendance() {
                 })}
               </tbody>
             </table>
+            <Pagination page={page} limit={LIMIT} total={total} onChange={handlePageChange} />
           </div>
         )}
       </div>
@@ -134,9 +157,8 @@ export default function Attendance() {
         isOpen={showMark}
         onClose={() => setShowMark(false)}
         employees={employees}
-        onMarked={() => { setShowMark(false); load() }}
+        onMarked={() => { setShowMark(false); setPage(0); load(0) }}
       />
-
       <ConfirmDelete
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
@@ -180,7 +202,10 @@ function MarkAttendanceModal({ isOpen, onClose, employees, onMarked }) {
     }
   }
 
-  const set = (k) => (e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setErrors((er) => ({ ...er, [k]: undefined })) }
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }))
+    setErrors((er) => ({ ...er, [k]: undefined }))
+  }
 
   if (!isOpen) return null
 

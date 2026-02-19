@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import { Plus, Search, Users, Trash2, Eye, Mail, Building2 } from 'lucide-react'
 import { getEmployees, createEmployee, deleteEmployee } from '../api/employees'
-import { LoadingState, EmptyState, ErrorBanner, Modal, ConfirmDelete, Avatar } from '../components/ui'
+import { LoadingState, EmptyState, ErrorBanner, Modal, ConfirmDelete, Avatar, Pagination } from '../components/ui'
 
 const DEPARTMENTS = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'HR', 'Finance', 'Operations', 'Legal', 'Customer Support']
+const LIMIT = 10
 
 export default function Employees() {
   const [employees, setEmployees] = useState([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [search, setSearch] = useState('')
@@ -17,16 +20,26 @@ export default function Employees() {
   const [deleting, setDeleting] = useState(false)
   const navigate = useNavigate()
 
-  const load = useCallback(() => {
+  const load = useCallback((p = 0) => {
     setLoading(true)
     setError(null)
-    getEmployees()
-      .then(setEmployees)
+    getEmployees({ skip: p * LIMIT, limit: LIMIT })
+      .then((data) => {
+        setEmployees(data)
+        // Estimate total: if full page returned, there may be more
+        if (data.length < LIMIT) setTotal(p * LIMIT + data.length)
+        else setTotal((p + 1) * LIMIT + 1)
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load(page) }, [page, load])
+
+  const handlePageChange = (newPage) => {
+    setPage(newPage)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const handleDelete = async () => {
     setDeleting(true)
@@ -34,7 +47,9 @@ export default function Employees() {
       await deleteEmployee(deleteTarget.id)
       toast.success(`${deleteTarget.full_name} deleted successfully`)
       setDeleteTarget(null)
-      load()
+      const newPage = employees.length === 1 && page > 0 ? page - 1 : page
+      setPage(newPage)
+      load(newPage)
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -52,16 +67,24 @@ export default function Employees() {
   return (
     <div>
       <ErrorBanner message={error} />
-
       <div className="card">
         <div className="card-header">
-          <span className="card-title">All Employees <span style={{ fontWeight: 400, color: 'var(--ink-muted)', fontSize: 14 }}>({employees.length})</span></span>
+          <span className="card-title">
+            All Employees <span style={{ fontWeight: 400, color: 'var(--ink-muted)', fontSize: 14 }}>({total})</span>
+          </span>
           <div className="filter-bar">
             <div className="search-wrap">
-              <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
-                <Plus size={16} /> Add Employee
-              </button>
+              <Search className="search-icon" />
+              <input
+                className="search-input"
+                placeholder="Search employees..."
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(0) }}
+              />
             </div>
+            <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
+              <Plus size={16} /> Add Employee
+            </button>
           </div>
         </div>
 
@@ -70,13 +93,13 @@ export default function Employees() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={Users}
-            title={'No employees yet'}
-            description={'Add your first employee to get started.'}
-            action={
+            title={search ? 'No matching employees' : 'No employees yet'}
+            description={search ? 'Try a different search term.' : 'Add your first employee to get started.'}
+            action={!search && (
               <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
                 <Plus size={16} /> Add Employee
               </button>
-            }
+            )}
           />
         ) : (
           <div className="table-wrapper">
@@ -140,6 +163,7 @@ export default function Employees() {
                 ))}
               </tbody>
             </table>
+            <Pagination page={page} limit={LIMIT} total={total} onChange={handlePageChange} />
           </div>
         )}
       </div>
@@ -147,9 +171,8 @@ export default function Employees() {
       <AddEmployeeModal
         isOpen={showAdd}
         onClose={() => setShowAdd(false)}
-        onCreated={() => { setShowAdd(false); load() }}
+        onCreated={() => { setShowAdd(false); setPage(0); load(0) }}
       />
-
       <ConfirmDelete
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}

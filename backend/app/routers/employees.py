@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func, case
 from typing import List
@@ -31,23 +31,38 @@ def create_employee(payload: EmployeeCreate, db: Session = Depends(get_db)):
     return emp
 
 
+def _get_stats(db, employee_id):
+    row = (
+        db.query(
+            func.count(Attendance.id).label("total"),
+            func.sum(case((Attendance.status == "Present", 1), else_=0)).label(
+                "present"
+            ),
+        )
+        .filter(Attendance.employee_id == employee_id)
+        .first()
+    )
+    total = row.total or 0
+    present = int(row.present or 0)
+    return total, present
+
+
 @router.get("/", response_model=List[EmployeeWithStats])
-def list_employees(db: Session = Depends(get_db)):
-    employees = db.query(Employee).order_by(Employee.created_at.desc()).all()
+def list_employees(
+    skip: int = Query(0, ge=0, description="Number of records to skip"),
+    limit: int = Query(100, ge=1, le=500, description="Max records to return"),
+    db: Session = Depends(get_db),
+):
+    employees = (
+        db.query(Employee)
+        .order_by(Employee.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
     result = []
     for emp in employees:
-        stats = (
-            db.query(
-                func.count(Attendance.id).label("total"),
-                func.sum(case((Attendance.status == "Present", 1), else_=0)).label(
-                    "present"
-                ),
-            )
-            .filter(Attendance.employee_id == emp.id)
-            .first()
-        )
-        total = stats.total or 0
-        present = int(stats.present or 0)
+        total, present = _get_stats(db, emp.id)
         result.append(
             EmployeeWithStats(
                 id=emp.id,
@@ -68,18 +83,7 @@ def get_employee(employee_id: str, db: Session = Depends(get_db)):
     emp = db.query(Employee).filter(Employee.id == employee_id).first()
     if not emp:
         raise HTTPException(status_code=404, detail="Employee not found")
-    stats = (
-        db.query(
-            func.count(Attendance.id).label("total"),
-            func.sum(case((Attendance.status == "Present", 1), else_=0)).label(
-                "present"
-            ),
-        )
-        .filter(Attendance.employee_id == emp.id)
-        .first()
-    )
-    total = stats.total or 0
-    present = int(stats.present or 0)
+    total, present = _get_stats(db, emp.id)
     return EmployeeWithStats(
         id=emp.id,
         full_name=emp.full_name,
