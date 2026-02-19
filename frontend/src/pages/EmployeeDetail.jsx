@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
-import { ArrowLeft, Mail, Building2, CalendarCheck, Hash, Plus } from 'lucide-react'
+import { ArrowLeft, Mail, Building2, CalendarCheck, Hash } from 'lucide-react'
 import { getEmployee, deleteEmployee } from '../api/employees'
 import { getAttendance } from '../api/attendance'
 import { LoadingState, ErrorBanner, Avatar, StatusBadge, EmptyState, ConfirmDelete } from '../components/ui'
@@ -127,7 +127,7 @@ export default function EmployeeDetail() {
                 </thead>
                 <tbody>
                   {records.map((r) => {
-                    const d = new Date(r.date + 'T00:00:00')
+                    const d = new Date(r.attendance_date + 'T00:00:00')
                     return (
                       <tr key={r.id}>
                         <td style={{ fontWeight: 500 }}>{d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
