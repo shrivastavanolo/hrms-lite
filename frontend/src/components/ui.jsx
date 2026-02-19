@@ -1,4 +1,4 @@
-import { X, AlertTriangle, Trash2, Loader2 } from 'lucide-react'
+import { X, AlertTriangle, Trash2 } from 'lucide-react'
 
 // ── Spinner ──────────────────────────────────────────────
 export function Spinner({ size = 20 }) {
