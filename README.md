@@ -8,7 +8,7 @@ A lightweight, production-ready HR management web application for managing emplo
 
 | | URL |
 |---|---|
-| 🌐 **Frontend** | https://hrms-lite-4v0u0p02n-shrivastavanolos-projects.vercel.app |
+| 🌐 **Frontend** | https://hrms-lite-three-gold.vercel.app |
 | ⚙️ **Backend API** | https://hrms-lite-m9u1.onrender.com |
 | 📦 **GitHub** | https://github.com/shrivastavanolo/hrms-lite |
 
